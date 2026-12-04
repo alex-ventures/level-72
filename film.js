@@ -6,7 +6,7 @@ export const blockY=i=>RH+i*BH;
 export const ZY=ZN.map((_,i)=>blockY(i*2+1));
 export function film(cv){const c=cv.getContext('2d',{alpha:false}),im={};let vw=0,vh=0,d=1,roofCut=null,tick=()=>{};
  const ext=innerWidth<=860?'-m':'';
- const get=n=>new Promise(ok=>{const i=new Image();i.onload=()=>Promise.race([i.decode?i.decode().catch(()=>{}):0,new Promise(r=>setTimeout(r,700))]).then(()=>Promise.race([createImageBitmap(i).catch(()=>i),new Promise(r=>setTimeout(()=>r(i),900))])).then(b=>{im[n]=b;if(n==='roof')cutRoof(b);tick(n);ok()});i.onerror=ok;i.src=`scene/${n}${ext}.jpg`});
+ const get=n=>new Promise(ok=>{const i=new Image();i.onload=()=>Promise.race([i.decode?i.decode().catch(()=>{}):0,new Promise(r=>setTimeout(r,700))]).then(()=>Promise.race([createImageBitmap(i).catch(()=>i),new Promise(r=>setTimeout(()=>r(i),900))])).then(b=>{im[n]=b;if(n==='roof')cutRoof(b);tick(n);ok()});i.onerror=ok;i.src=`scene/${n}${n==='base'||n==='mall'?'':ext}.jpg`});
  function cutRoof(i){const W=i.width,k=W/1536,o=document.createElement('canvas');o.width=W;o.height=i.height;const x=o.getContext('2d');x.drawImage(i,0,0);x.globalCompositeOperation='destination-out';x.fillRect(0,600*k,(EL+2)*k,o.height);x.fillRect((ER-1)*k,600*k,W,o.height);
   for(const[a,b]of[[EL-40,EL+70],[ER+40,ER-70]]){const q=x.createLinearGradient(a*k,0,b*k,0);q.addColorStop(0,'#000');q.addColorStop(1,'#0000');x.fillStyle=q;x.fillRect(Math.min(a,b)*k,0,110*k,600*k)}x.fillStyle='#000';x.fillRect(0,0,(EL-40)*k,600*k);x.fillRect((ER+40)*k,0,W,600*k);roofCut=o}
  const ready=get('roof');ready.then(()=>get('facade')).then(()=>get('apt')).then(()=>Promise.all(['gar','well','off','base','mall'].map(get)));
