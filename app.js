@@ -1,4 +1,4 @@
-import {film,ZY} from './film.js?v=1796358611';
+import {film,ZY} from './film.js?v=1796359061';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 /* the Worker that runs the AI, the viewing times and the bookings; empty means a local demo */
 const API='https://level72-chat.sandusinchevici.workers.dev';
@@ -62,7 +62,7 @@ function cyPx(){if(!mob())return fx.vh/2;const m=mArea();return m.top+m.h/2}
 function colS(){return mob()?Math.min(.93*fx.vw/1023,mArea().h/700):Math.max(fx.vh/1024,fx.vw*.5/1023)}
 const axis=()=>mob()?.5:.66;
 function paint(){if(S.step===1&&!swoosh)return fx.paint({mb:mob(),cy:mob()?innerHeight*.42:undefined,y:floorY(S.floor),s:(mob()?.62:.36)*fx.vw/1023,ax:mob()?.5:.65,xr:0,zi:-1,veil:0,clean:1,band:[floorY(S.floor)-84,168]});
- const ms=colS()*A.zoom*(mob()?1+.13*clamp((1500-A.y)/900,0,1):1);fx.paint({mb:mob(),cy:cyPx(),y:mob()?Math.max(A.y,cyPx()/ms):A.y,s:ms,ax:axis(),xr:A.xr,zi:A.zi,base:A.base,mall:A.mall,veil:mob()?0:A.veil,band:hoverF!=null&&cur===1&&A.xr>.98?[ZY[0]+hoverF*175,175]:null})}
+ const ms=colS()*A.zoom*(mob()?1-.1*clamp((1500-A.y)/900,0,1):1);fx.paint({mb:mob(),cy:cyPx(),y:mob()?Math.max(A.y,cyPx()/ms):A.y,s:ms,ax:axis(),xr:A.xr,zi:A.zi,base:A.base,mall:A.mall,veil:mob()?0:A.veil,band:hoverF!=null&&cur===1&&A.xr>.98?[ZY[0]+hoverF*175,175]:null})}
 function frame(now){let live=false;for(const a of anims){if(now<a.t0){live=true;continue}if(a.from===null)a.from=A[a.key];const t=Math.min(1,(now-a.t0)/a.ms);A[a.key]=a.from+(a.v-a.from)*a.ease(t);if(t<1)live=true;else a.done=true}anims=anims.filter(a=>!a.done);
  try{paint();if(mob()&&cur===1)placeRows()}catch(e){console.error('paint',e)}if(live||anims.length)requestAnimationFrame(frame);else going=false}
 const tag=$('#tag'),rowFloor=r=>Math.round(70-(r+.5)/4*38);let autoT=null,autoOn=true;
