@@ -1,4 +1,4 @@
-import {film,ZY} from './film.js?v=1796359061';
+import {film,ZY} from './film.js?v=1796359344';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 /* the Worker that runs the AI, the viewing times and the bookings; empty means a local demo */
 const API='https://level72-chat.sandusinchevici.workers.dev';
@@ -221,6 +221,8 @@ cut.addEventListener('pointermove',e=>{if(S.step!==1)return;if(dy0===null){cut.s
 const end=e=>{if(dy0===null)return;dy0=null;cut.style.cursor='grab';if(!moved&&S.step===1&&e.type==='pointerup'){const c=mob()?innerHeight*.42:fx.vh/2;setF(S.floor-(e.clientY-cut.getBoundingClientRect().top-c)/px())}};cut.addEventListener('pointerup',end);cut.addEventListener('pointercancel',end);
 let wa=0;cut.addEventListener('wheel',e=>{if(S.step!==1)return;wa+=e.deltaY;if(Math.abs(wa)>26){setF(S.floor-Math.sign(wa));wa=0}},{passive:true})}
 tag.onclick=()=>{if(hoverF!=null)enterRow(hoverF)};
-addEventListener('resize',()=>{fit();placeTag()});fit();show(0);caps.forEach(e=>e.classList.remove('on'));
+/* phone: the text sits in the middle of the space between the open floors and the chat */
+function placeCaps(){if(!mob())return;const s=colS(),top=cyPx()+350*s,ch=$('#assist').getBoundingClientRect(),bot=innerHeight-(ch.top>0?ch.top:innerHeight-70);document.body.style.setProperty('--ct',Math.round(top+10)+'px');document.body.style.setProperty('--cb',Math.round(bot+10)+'px')}
+addEventListener('resize',()=>{fit();placeTag();placeCaps()});setTimeout(placeCaps,0);setTimeout(placeCaps,1500);fit();show(0);caps.forEach(e=>e.classList.remove('on'));
 fx.ready.then(()=>{document.body.classList.add('in');to('zoom',1,2600,out);to('veil',1,1600);setTimeout(()=>cur===0&&show(0),calm?0:700)});
 window.L72={S,go,send,total,move,get cur(){return cur},A,jump(i){cur=i;tag.classList.remove('on');Object.assign(A,{y:Y[Math.min(i,4)],xr:i>=1&&i<=4?1:0,zi:i>=1&&i<=4?i-1:-1,base:i>=5?1:0,mall:i>=5?1:0,veil:1,zoom:1});anims=[];show(i);paint()}};
