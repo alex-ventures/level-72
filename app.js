@@ -1,4 +1,4 @@
-import {film,ZY} from './film.js?v=1796431850';
+import {film,ZY} from './film.js?v=1796432021';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 /* the Worker that runs the AI, the viewing times and the bookings; empty means a local demo */
 const API='https://level72-chat.sandusinchevici.workers.dev';
@@ -71,7 +71,7 @@ function placeTag(){const on=cur===1&&S.step<0&&hoverF!=null&&A.xr>.98&&performa
 const mouse=matchMedia('(hover:hover) and (pointer:fine)').matches,rowsBox=$('#rowsM');for(let i=0;i<4;i++){const b=el('button');b.append(el('b','','Floor '+rowFloor(i)),el('span','','Step inside'));b.onclick=()=>{if(performance.now()<busy||S.step>=0)return;autoOn=false;setRow(i);setTimeout(()=>cur===1&&S.step<0&&enterRow(i),calm||mouse?0:380)};b.onpointerenter=e=>{if(e.pointerType==='mouse'&&cur===1&&S.step<0){autoOn=false;setRow(i)}};b.onfocus=()=>{if(mouse&&cur===1&&S.step<0)setRow(i)};rowsBox.append(b)}
 function placeRows(){const on=mob()&&cur===1&&S.step<0&&A.xr>.98;rowsBox.classList.toggle('on',on);if(!on)return;const s=colS();rowsBox.style.left=fx.vw*axis()-511*s+'px';rowsBox.style.width=1022*s+'px';rowsBox.style.top=cyPx()-350*s+'px';rowsBox.style.height=700*s+'px';[...rowsBox.children].forEach((b,i)=>b.classList.toggle('sel',i===hoverF))}
 function autoRows(){clearInterval(autoT);if(cur!==1)return;if(mob()&&mouse){autoOn=false;setTimeout(placeRows,900);setTimeout(placeRows,1700);return}autoOn=true;let r=0;const step=()=>{if(cur!==1||!autoOn||S.step>=0)return;setRow(r%4);r++};setTimeout(step,900);autoT=setInterval(step,2300)}
-function enterRow(r){const s=colS();swooshAt=fx.vw*axis()+'px '+(cyPx()+(r*175-350+87)*s)+'px';S.floor=clamp(rowFloor(r),32,70);ensureFree();hoverF=null;tag.classList.remove('on');rowsBox.classList.remove('on');go(0)}
+function enterRow(r){const s=colS();swooshAt=fx.vw*axis()+'px '+(cyPx()+(r*175-350+87)*s)+'px';S.floor=clamp(rowFloor(r),32,70);ensureFree();hoverF=null;tag.classList.remove('on');rowsBox.classList.remove('on');go(1)}
 function show(i){if(i===1)autoRows();caps.forEach((e,k)=>e.classList.toggle('on',k===i));$$('#lvl button').forEach((b,k)=>b.setAttribute('aria-current',k===i));document.body.dataset.stop=i;document.body.classList.toggle('pick',i===1);caps.forEach((e,k)=>e.inert=k!==i)}
 let moveT;
 function move(i){i=clamp(i,0,LAST);if(i===cur||S.step>=0)return;const from=cur,now=performance.now();cur=i;hoverF=null;tag.classList.remove('on');rowsBox.classList.remove('on');clearInterval(autoT);caps.forEach(e=>e.classList.remove('on'));clearTimeout(moveT);
@@ -93,7 +93,8 @@ function fit(){fx.size();loop()}
 fx.ontick=()=>loop();
 /* ---------- configurator ---------- */
 const cfg=$('#cfg'),body=$('#cfgBody'),STEPS=['Layout','Floor','View','Style','Book'];
-STEPS.forEach((n,i)=>{const b=el('button','',n);b.onclick=()=>go(i);$('#steps').append(b)});
+/* steps keep their numbers (0 layout, 1 floor...), but the floor comes first */
+const ORDER=[1,0,2,3,4];ORDER.forEach(i=>{const b=el('button','',STEPS[i]);b.dataset.i=i;b.onclick=()=>go(i);$('#steps').append(b)});
 function planSVG(L,big){const NS='http://www.w3.org/2000/svg',s=document.createElementNS(NS,'svg');s.setAttribute('viewBox',`-.4 -2.3 ${L.W+.8} ${L.D+2.7}`);const a=(t,o)=>{const e=document.createElementNS(NS,t);for(const k in o)e.setAttribute(k,o[k]);s.append(e);return e};
  a('rect',{x:0,y:-2,width:L.W,height:2,class:'bal'});a('rect',{x:0,y:0,width:L.W,height:L.D,class:'fl'});
  furniture(L,false).forEach(f=>{if(f.plant)a('circle',{cx:f.x,cy:f.z,r:.28,class:'pl'});else if(f.m!=='rug'&&f.m!=='glow')a('rect',{x:f.x-f.w/2,y:f.z-f.d/2,width:f.w,height:f.d,rx:.08,class:'fu'})});
@@ -105,19 +106,19 @@ let lastFocus,goT,swooshAt='66% 50%';
 /* every step is a browser history entry, so Back (ours or the browser's) goes one step at a time */
 let popping=false,toRoof=false;const depth=()=>history.state?.d||0;history.replaceState(null,'');
 addEventListener('popstate',e=>{popping=true;go(e.state?.d?e.state.step:-1);popping=false;if(toRoof&&S.step<0){toRoof=false;setTimeout(()=>move(0),Math.max(60,busy-performance.now()+60))}});
-function go(n){const prev=S.step;if(!popping){if(n<0&&depth()){history.go(-depth());return}if(n>=0&&n!==prev)history.pushState({step:n,d:depth()+1},'')}$('#back span').textContent=n===0&&depth()<2?'Residences':'Back';clearTimeout(goT);if(n>=0&&prev<0)lastFocus=document.activeElement;S.step=n;if(n!==3)room=0;clearTimeout(nt);document.body.classList.toggle('cfg',n>=0);cfg.inert=n<0;
+function go(n){const prev=S.step;if(!popping){if(n<0&&depth()){history.go(-depth());return}if(n>=0&&n!==prev)history.pushState({step:n,d:depth()+1},'')}$('#back span').textContent=n===1&&depth()<2?'Residences':'Back';clearTimeout(goT);if(n>=0&&prev<0)lastFocus=document.activeElement;S.step=n;if(n!==3)room=0;clearTimeout(nt);document.body.classList.toggle('cfg',n>=0);cfg.inert=n<0;
  if(n<0){document.body.classList.remove('booking');mi=0;setTimeout(tell,50);autoOn=true;swoosh=false;cfg.style.opacity='';document.body.classList.remove('flash');cut.style.transition='none';cut.style.transform='';loop();lastFocus&&lastFocus.focus({preventScroll:true});return}
  if(prev<0&&!calm){marks(0);priceBar();body.replaceChildren();cfg.style.opacity=0;$('#plan').classList.remove('on');$('#photo').classList.remove('on');$('#lift').classList.remove('on');swoosh=true;cut.style.transition='transform .95s cubic-bezier(.6,0,.75,.2)';cut.style.transformOrigin=swooshAt;cut.style.transform='scale(3.4)';document.body.classList.add('flash');goT=setTimeout(()=>{if(S.step!==n)return;swoosh=false;cut.style.transition='none';cut.style.transform='';paintPhoto();render();cfg.style.opacity='';loop();setTimeout(()=>document.body.classList.remove('flash'),60)},980);return}
  swoosh=false;cfg.style.opacity='';document.body.classList.remove('flash');paintPhoto();render()}
-function marks(n){$$('#steps button').forEach((b,i)=>{b.setAttribute('aria-current',i===n?'step':'false')})}
+function marks(n){$$('#steps button').forEach(b=>{b.setAttribute('aria-current',+b.dataset.i===n?'step':'false')})}
 function priceBar(){$('#price b').textContent=eur(total());$('#price span').textContent=`${eur(ppm())} per m², indicative`}
 function opt(title,sub,on,fn,extra){const b=el('button','opt');b.setAttribute('aria-pressed',on);if(extra)b.append(extra);const d=el('div');d.append(el('b','',title),el('span','',sub));b.append(d);b.onclick=fn;return b}
 function next(label,n,dis){const b=el('button','btn',label);b.disabled=!!dis;b.onclick=()=>go(n);return b}
 function ensureFree(){if(free(S.floor))return;for(let d=1;d<39;d++)for(const f of[S.floor+d,S.floor-d])if(f>=32&&f<=70&&free(f)){S.floor=f;return}}
 function render(){const n=S.step;document.body.classList.toggle('booking',n===4);mi=0;tell();marks(n);priceBar();body.replaceChildren();persist();
  const h=(a,b)=>body.append(el('h2','',a),el('p','',b));
- if(n===0){h('Choose your layout','Three layouts, seen from above.');const w=el('div','opts plans');for(const k in LAYOUTS){const L=LAYOUTS[k];w.append(opt(L.name,`${L.beds} bed, ${L.area} m²`,S.layout===k,()=>{S.layout=k;ensureFree();paintPhoto();render();nudge('layout')},planSVG(L)))}body.append(w,next('Choose a floor',1))}
- if(n===1){h('Choose your floor','Apartments sit on floors 32 to 70.');const big=el('div','big',S.floor),st=el('p','stat'),r=el('input');Object.assign(r,{type:'range',min:32,max:70,value:S.floor});r.setAttribute('aria-label','Floor');const nx=next('Choose a view',2),alt=el('button','link','');
+ if(n===0){h('Choose your layout','Three layouts, seen from above.');const w=el('div','opts plans');for(const k in LAYOUTS){const L=LAYOUTS[k];w.append(opt(L.name,`${L.beds} bed, ${L.area} m²`,S.layout===k,()=>{S.layout=k;ensureFree();paintPhoto();render();nudge('layout')},planSVG(L)))}body.append(w,next('Choose a view',2))}
+ if(n===1){h('Choose your floor','Apartments sit on floors 32 to 70.');const big=el('div','big',S.floor),st=el('p','stat'),r=el('input');Object.assign(r,{type:'range',min:32,max:70,value:S.floor});r.setAttribute('aria-label','Floor');const nx=next('Choose a layout',0),alt=el('button','link','');
   const up=()=>{S.floor=+r.value;paintPhoto();big.textContent=S.floor;const f=free(S.floor);st.textContent=f?`Available, ${eur(ppm())} per m²`:'Reserved on this floor';st.classList.toggle('no',!f);nx.disabled=!f;let g=S.floor;if(!f){g=null;for(let d=1;d<39&&!g;d++)for(const x of[S.floor+d,S.floor-d])if(x>=32&&x<=70&&free(x)){g=x;break}}alt.hidden=f;alt.textContent=`Go to floor ${g}, available`;alt.onclick=()=>{r.value=g;up()};priceBar();persist()};r.oninput=up;r.onchange=()=>nudge('floor');const a=$$('i',body);body.append(big,r,st,alt,nx);up();
   const q=el('p','small',`${Array.from({length:39},(_,i)=>i+32).filter(f=>free(f)).length} of 39 floors still have ${LAYOUTS[S.layout].name} available (sample data).`);body.append(q,el('p','hint','Drag the tower or the line.'))}
  if(n===2){h('Choose your view','Which side of Dubai do you want to wake up to?');const w=el('div','opts');for(const k in VIEWS){const i=el('img');i.src=`img/${VIEWS[k].img}.jpg`;i.alt='';w.append(opt(VIEWS[k].name,VIEWS[k].note,S.view===k,()=>{S.view=k;paintPhoto();render();nudge('view')},i))}body.append(w,next('See my apartment',3))}
@@ -209,7 +210,7 @@ tp=()=>{const k=S.step+'/'+cur;if(k===key&&timer)return;key=k;clearTimeout(timer
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(chat.classList.contains('on'))toggle(false);else if(S.step>=0)$('#back').click()});
 if(window.visualViewport){const fitChat=()=>{const v=visualViewport,kb=innerHeight-v.height;if(innerWidth<=860&&kb>120){Object.assign(chat.style,{top:v.offsetTop+8+'px',bottom:'auto',height:v.height-16+'px'})}else chat.style.top=chat.style.bottom=chat.style.height='';log.scrollTop=1e7};visualViewport.addEventListener('resize',fitChat);visualViewport.addEventListener('scroll',fitChat)}
 /* ---------- boot ---------- */
-function choose(){if(cur===1){swooshAt=hoverF!=null?swooshAt:'66% 50%';hoverF!=null?enterRow(hoverF):go(0)}else move(1)}
+function choose(){if(cur===1){swooshAt=hoverF!=null?swooshAt:'66% 50%';hoverF!=null?enterRow(hoverF):go(1)}else move(1)}
 $$('[data-go]').forEach(b=>b.onclick=choose);$$('[data-book2]').forEach(b=>b.onclick=()=>{swooshAt='50% 40%';go(4)});$$('[data-book]').forEach(b=>b.onclick=()=>{swooshAt='50% 40%';go(4)});$$('[data-to]').forEach(b=>b.onclick=()=>performance.now()>busy&&move(+b.dataset.to));$('#askM').onclick=()=>toggle(true);$('#back').onclick=()=>depth()?history.back():go(-1);$('#close').onclick=()=>{toRoof=true;go(-1)};cfg.inert=true;chat.inert=true;
 const rowAt=e=>{const r=cut.getBoundingClientRect(),s=colS(),x=(e.clientX-r.left-fx.vw*axis())/s,y=(e.clientY-r.top-cyPx())/s+350;return Math.abs(x)<511&&y>0&&y<700?Math.floor(y/175):null};
 cut.addEventListener('pointermove',e=>{if(cur!==1||S.step>=0||e.pointerType==='touch')return;const h=rowAt(e);cut.style.cursor=h!=null?'pointer':'';if(h!=null){autoOn=false;if(h!==hoverF)setRow(h)}});cut.addEventListener('pointerleave',()=>{if(cur===1&&!autoOn){autoOn=true}});
