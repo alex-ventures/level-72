@@ -1,4 +1,4 @@
-import {film,ZY} from './film.js?v=1796359699';
+import {film,ZY} from './film.js?v=1796431850';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 /* the Worker that runs the AI, the viewing times and the bookings; empty means a local demo */
 const API='https://level72-chat.sandusinchevici.workers.dev';
@@ -76,10 +76,10 @@ function show(i){if(i===1)autoRows();caps.forEach((e,k)=>e.classList.toggle('on'
 let moveT;
 function move(i){i=clamp(i,0,LAST);if(i===cur||S.step>=0)return;const from=cur,now=performance.now();cur=i;hoverF=null;tag.classList.remove('on');rowsBox.classList.remove('on');clearInterval(autoT);caps.forEach(e=>e.classList.remove('on'));clearTimeout(moveT);
  const colA=Math.min(from,4),colB=Math.min(i,4),d=Math.abs(colB-colA);let ms=300;
- if(d){ms=d===1?1700:1500+350*d;if(A.xr>0)to('xr',0,520,soft);to('y',Y[colB],ms,soft,A.xr>0?120:0);ms+=120}
- if(i===5&&from<5){to('base',1,1500,soft,d?ms-500:0);to('mall',1,1500,soft,(d?ms-500:0)+1250);ms=(d?ms-500:0)+1300}
- if(i<5&&from>=5){to('mall',0,500);to('base',0,1400,soft,0);ms=Math.max(ms,1300)}
- const zi=i-1;if(i>=1&&i<=4){setTimeout(()=>{if(cur===i){A.zi=zi;to('xr',1,1500,soft)}},calm?0:Math.max(0,ms-320))}
+ if(d){ms=d===1?1150:1000+250*d;if(A.xr>0)to('xr',0,380,soft);to('y',Y[colB],ms,soft,A.xr>0?120:0);ms+=120}
+ if(i===5&&from<5){to('base',1,1100,soft,d?ms-380:0);to('mall',1,1100,soft,(d?ms-380:0)+900);ms=(d?ms-380:0)+950}
+ if(i<5&&from>=5){to('mall',0,380);to('base',0,1050,soft,0);ms=Math.max(ms,950)}
+ const zi=i-1;if(i>=1&&i<=4){setTimeout(()=>{if(cur===i){A.zi=zi;to('xr',1,1000,soft)}},calm?0:Math.max(0,ms-260))}
  if(calm)ms=0;busy=now+ms+150;moveT=setTimeout(()=>cur===i&&show(i),calm?0:Math.max(0,ms-420));
  $$('#lvl button').forEach((b,k)=>b.setAttribute('aria-current',k===i));stage(i)}
 const toStop=move;
