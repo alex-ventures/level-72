@@ -1,4 +1,4 @@
-import {film,ZY} from './film.js?v=1796611019';
+import {film,ZY} from './film.js?v=1796614616';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 /* the Worker that runs the AI, the viewing times and the bookings; empty means a local demo */
 const API='https://level72-chat.sandusinchevici.workers.dev';
@@ -90,9 +90,9 @@ function move(i){i=clamp(i,0,LAST);if(i===cur||S.step>=0)return;const from=cur,n
 const toStop=move;
 /* wheel, touch and keys: one step per gesture */
 let acc=0,lastW=0,lastD=0;
-addEventListener('wheel',e=>{if(S.step>=0||e.target.closest('#chat'))return;e.preventDefault();const n=performance.now(),dy=e.deltaY*(e.deltaMode===1?30:1),ad=Math.abs(dy);if(n-lastW>180)acc=0;const fresh=n-lastW>180||ad>lastD*1.6+6;lastW=n;lastD=ad;if(n<busy||(!fresh&&acc===Infinity))return;if(fresh&&acc===Infinity)acc=0;acc+=dy;if(Math.abs(acc)>24){const dir=Math.sign(acc);acc=Infinity;move(cur+dir)}},{passive:false});
-let ty=null;addEventListener('touchstart',e=>{ty=S.step>=0||e.target.closest('#chat')?null:e.touches[0].clientY},{passive:true});addEventListener('touchmove',e=>{if(ty!==null&&e.cancelable)e.preventDefault()},{passive:false});addEventListener('touchend',e=>{if(ty===null)return;const d=ty-e.changedTouches[0].clientY;ty=null;if(Math.abs(d)>42&&performance.now()>busy)move(cur+Math.sign(d))});
-addEventListener('keydown',e=>{if(S.step>=0||/INPUT|TEXTAREA/.test(e.target.tagName))return;const k={ArrowDown:1,PageDown:1,ArrowUp:-1,PageUp:-1}[e.key];if(k){e.preventDefault();if(performance.now()>busy)move(cur+k)}if(e.key==='Home')move(0);if(e.key==='End')move(LAST)});
+addEventListener('wheel',e=>{if(S.step>=0||e.target.closest('#chat')||spinOpen)return;e.preventDefault();const n=performance.now(),dy=e.deltaY*(e.deltaMode===1?30:1),ad=Math.abs(dy);if(n-lastW>180)acc=0;const fresh=n-lastW>180||ad>lastD*1.6+6;lastW=n;lastD=ad;if(n<busy||(!fresh&&acc===Infinity))return;if(fresh&&acc===Infinity)acc=0;acc+=dy;if(Math.abs(acc)>24){const dir=Math.sign(acc);acc=Infinity;move(cur+dir)}},{passive:false});
+let ty=null;addEventListener('touchstart',e=>{ty=S.step>=0||spinOpen||e.target.closest('#chat')?null:e.touches[0].clientY},{passive:true});addEventListener('touchmove',e=>{if(ty!==null&&e.cancelable)e.preventDefault()},{passive:false});addEventListener('touchend',e=>{if(ty===null)return;const d=ty-e.changedTouches[0].clientY;ty=null;if(Math.abs(d)>42&&performance.now()>busy)move(cur+Math.sign(d))});
+addEventListener('keydown',e=>{if(S.step>=0||spinOpen||/INPUT|TEXTAREA/.test(e.target.tagName))return;const k={ArrowDown:1,PageDown:1,ArrowUp:-1,PageUp:-1}[e.key];if(k){e.preventDefault();if(performance.now()>busy)move(cur+k)}if(e.key==='Home')move(0);if(e.key==='End')move(LAST)});
 function kick(){if(A.bf==null||calm)A.bf=S.floor;to('bf',S.floor,calm?0:420,out)}
 function placeLift(v){const d=$('#lift div'),fl=hovF??S.floor,top=cut.getBoundingClientRect().top+v.cy+(floorY(A.bf)-YC)*v.s,x=mob()?fx.vw*v.ax-512*v.s-12:fx.vw*v.ax+512*v.s+16;d.style.top=top+'px';d.style.left=x+'px';d.classList.toggle('lf',mob());d.style.maxWidth=mob()?Math.max(84,fx.vw*v.ax-512*v.s-22)+'px':'';
  const k=fl+'/'+S.layout+'/'+S.view+'/'+S.style;if(d.dataset.k===k)return;d.dataset.k=k;const ok=free(fl);d.querySelector('b').textContent=fl;d.querySelector('span').textContent=ok?`Available · ${eur(ppm({...S,floor:fl}))} per m²`:'Reserved';d.classList.toggle('no',!ok)}
@@ -214,8 +214,21 @@ function toggle(o){if(!o&&chat.classList.contains('on'))seen=shot();if(o&&API&&H
 let t=0,n=0,d=1,timer,T=[],first=true,key='';const list=()=>{const l=[...(S.step>=0?CM[S.step]:MSG[Math.min(cur,5)])];if(first){first=false;l.unshift('Ask your personal assistant')}return l};
 const st=()=>{const s=T[t%T.length];n+=d;ph.textContent=s.slice(0,n);let w=d>0?44:15;if(d>0&&n>=s.length){d=-1;w=2600}else if(d<0&&n<=0){d=1;t++;w=350}timer=setTimeout(st,w)};
 tp=()=>{const k=S.step+'/'+cur;if(k===key&&timer)return;key=k;clearTimeout(timer);T=list();t=0;n=0;d=1;ph.textContent=calm?T[0]:'';if(!calm)timer=setTimeout(st,900)};tp()}$('#chat .x').onclick=()=>toggle(false);$('#ask').onsubmit=e=>{e.preventDefault();const i=$('#ask input'),v=i.value.trim();if(v){i.value='';send(v)}};
-addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(chat.classList.contains('on'))toggle(false);else if(S.step>=0)$('#back').click()});
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(spinOpen){closeSpin();return}if(chat.classList.contains('on'))toggle(false);else if(S.step>=0)$('#back').click()});
 if(window.visualViewport){const fitChat=()=>{const v=visualViewport,kb=innerHeight-v.height;if(innerWidth<=860&&kb>120){Object.assign(chat.style,{top:v.offsetTop+8+'px',bottom:'auto',height:v.height-16+'px'})}else chat.style.top=chat.style.bottom=chat.style.height='';log.scrollTop=1e7};visualViewport.addEventListener('resize',fitChat);visualViewport.addEventListener('scroll',fitChat)}
+/* ---------- turn the tower: frames from a drone orbit, dragged like a turntable ---------- */
+var spinOpen=false;const SPN=80,spinEl=$('#spin'),sfg=$('.fg',spinEl),sbg=$('.bg',spinEl),sdot=$('.sp-track i',spinEl),sauto=$('.sp-auto',spinEl),frames=[];let sf=0,sv=0,sraf=0,sdrag=null,sdir=1,sauto0=false,slast=0;
+const sload=i=>{if(frames[i])return frames[i];const im=new Image();im.decoding='async';im.src=`spin/t${String(i).padStart(3,'0')}.jpg`;frames[i]=im;return im};
+function sshow(){const i=clamp(Math.round(sf),0,SPN-1),im=sload(i);if(im.complete&&im.naturalWidth){if(sfg.src!==im.src){sfg.src=im.src;if(i%6===0)sbg.src=im.src}}sdot.style.left=(i/(SPN-1)*100)+'%'}
+function stick(t){const dt=Math.min(50,t-(slast||t));slast=t;if(sauto0&&!sdrag){sf+=sdir*dt*.018;if(sf>=SPN-1){sf=SPN-1;sdir=-1}if(sf<=0){sf=0;sdir=1}}else if(!sdrag&&Math.abs(sv)>.01){sf=clamp(sf+sv*dt,0,SPN-1);sv*=.92}sshow();if(spinOpen)sraf=requestAnimationFrame(stick)}
+function openSpin(){spinOpen=true;spinEl.hidden=false;for(let i=0;i<SPN;i+=4)sload(i);setTimeout(()=>{for(let i=0;i<SPN;i++)sload(i)},300);sf=0;sv=0;sauto0=!calm;sauto.setAttribute('aria-pressed',sauto0);sshow();requestAnimationFrame(()=>spinEl.classList.add('on'));slast=0;cancelAnimationFrame(sraf);sraf=requestAnimationFrame(stick);$('.sp-x',spinEl).focus({preventScroll:true})}
+function closeSpin(){spinOpen=false;spinEl.classList.remove('on');cancelAnimationFrame(sraf);setTimeout(()=>{if(!spinOpen)spinEl.hidden=true},500)}
+spinEl.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;sdrag={x:e.clientX,f:sf,t:performance.now(),lx:e.clientX};sauto0=false;sauto.setAttribute('aria-pressed',false);try{spinEl.setPointerCapture(e.pointerId)}catch(x){}});
+spinEl.addEventListener('pointermove',e=>{if(!sdrag)return;const per=mob()?6:9,n=performance.now();sf=clamp(sdrag.f-(e.clientX-sdrag.x)/per,0,SPN-1);sv=-(e.clientX-sdrag.lx)/per/Math.max(8,n-sdrag.t);sdrag.lx=e.clientX;sdrag.t=n});
+const sup=()=>{sdrag=null};spinEl.addEventListener('pointerup',sup);spinEl.addEventListener('pointercancel',sup);
+spinEl.addEventListener('wheel',e=>{e.preventDefault();sauto0=false;sauto.setAttribute('aria-pressed',false);sf=clamp(sf+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)/12,0,SPN-1)},{passive:false});
+spinEl.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){sauto0=false;sf=clamp(sf+(e.key==='ArrowRight'?3:-3),0,SPN-1)}});
+sauto.onclick=()=>{sauto0=!sauto0;sauto.setAttribute('aria-pressed',sauto0)};$('.sp-x',spinEl).onclick=closeSpin;$$('[data-spin]').forEach(b=>b.onclick=openSpin);
 /* ---------- boot ---------- */
 function choose(){if(cur===1){swooshAt=hoverF!=null?swooshAt:'66% 50%';hoverF!=null?enterRow(hoverF):go(1)}else move(1)}
 $$('[data-go]').forEach(b=>b.onclick=choose);$$('[data-book2]').forEach(b=>b.onclick=()=>{swooshAt='50% 40%';go(4)});$$('[data-book]').forEach(b=>b.onclick=()=>{swooshAt='50% 40%';go(4)});$$('[data-to]').forEach(b=>b.onclick=()=>performance.now()>busy&&move(+b.dataset.to));$('#askM').onclick=()=>toggle(true);$('#back').onclick=()=>depth()?history.back():go(-1);$('#close').onclick=()=>{toRoof=true;go(-1)};cfg.inert=true;chat.inert=true;
