@@ -1,4 +1,4 @@
-import {film,ZY} from './film.js?v=1796609533';
+import {film,ZY} from './film.js?v=1796611019';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 /* the Worker that runs the AI, the viewing times and the bookings; empty means a local demo */
 const API='https://level72-chat.sandusinchevici.workers.dev';
@@ -28,7 +28,7 @@ function walls(L){const lines={};const put=(k,a,b)=>(lines[k]=lines[k]||[]).push
  const out=[];for(const k in lines){if(k==='h0')continue;const iv=lines[k].sort((a,b)=>a[0]-b[0]),u=[];iv.forEach(([a,b])=>{const l=u[u.length-1];if(l&&a<=l[1]+.001)l[1]=Math.max(l[1],b);else u.push([a,b])});
   const ds=L.doors.filter(d=>d.startsWith(k+':')).map(d=>d.split(':').slice(1).map(Number)).sort((a,b)=>a[0]-b[0]);
   u.forEach(([a,b])=>{let s=a;ds.forEach(([x,y])=>{if(x>=a&&y<=b){if(x>s)out.push([k,s,x]);s=y}});if(b>s)out.push([k,s,b])})}return out}
-const STYLES={marble:{name:'Marble',note:'White stone, soft light.',add:800,ph:[['s-marble-1','Living'],['s-marble-2','Bedroom'],['marble','Bathroom']]},gold:{name:'Gold',note:'Dark walls, gold details.',add:1300,ph:[['s-gold-1','Living'],['s-gold-2','Bedroom'],['kitchen','Kitchen']]},elite:{name:'Elite',note:'Warm wood, calm tones.',add:950,ph:[['s-elite-1','Living'],['s-elite-2','Bedroom'],['dining','Dining']]},cozy:{name:'Cozy Green',note:'Soft fabrics, plants everywhere.',add:450,ph:[['s-cozy-1','Living'],['s-cozy-2','Bedroom'],['s-cozy-3','Reading corner']]},later:{name:'Decide later',note:'Choose the interior with an advisor.',add:0,plain:1,ph:[['living','Living']]},shell:{name:'Unfinished',note:'Buy it empty and finish it yourself.',add:0,plain:1,ph:[['shell2','Living']]}};
+const STYLES={marble:{name:'Marble',note:'White stone, soft light.',add:800,ph:[['r-living-marble','Living'],['r-kitchen-marble','Kitchen'],['r-bath-marble','Bathroom']]},gold:{name:'Gold',note:'Dark walls, gold details.',add:1300,ph:[['r-living-gold','Living']]},elite:{name:'Elite',note:'Warm wood, calm tones.',add:950,ph:[['r-living-elite','Living']]},cozy:{name:'Cozy Green',note:'Soft fabrics, plants everywhere.',add:450,ph:[['r-living-cozy','Living']]},later:{name:'Decide later',note:'Choose the interior with an advisor.',add:0,plain:1,ph:[['r-living-marble','Living']]},shell:{name:'Unfinished',note:'Buy it empty and finish it yourself.',add:0,plain:1,ph:[['shell2','Living']]}};
 let room=0;
 /* ---------- state, price, availability ---------- */
 const S={layout:'B',floor:54,view:'sea',style:'marble',step:-1,inside:false};
@@ -43,7 +43,7 @@ function photo(src,tf,cap){const k=src;const fc=$('#photo figcaption');fc.textCo
 const liftPos=f=>`translateY(${-(70-f)/38*38}%)`;
 function paintPhoto(){const n=S.step;document.body.dataset.step=n;
  $('#plan').classList.toggle('on',n===0);$('#lift').classList.toggle('on',n===1);$('#photo').classList.toggle('on',n>=2);
- if(n===0)$('#plan').replaceChildren(planSVG(LAYOUTS[S.layout],true));
+ if(n===0){const pl=$('#plan');pl.classList.toggle('photo',S.layout==='B');if(S.layout==='B'){const i=el('img');i.src=`img/r-plan-two.jpg`;i.alt='3D view of The Two from above';pl.replaceChildren(i)}else pl.replaceChildren(planSVG(LAYOUTS[S.layout],true))}
  if(n===1){kick()}
  if(n===2){const t=(S.floor-32)/38;photo(`img/${VIEWS[S.view].img}.jpg`,`scale(${1.16-.1*t})`,`${VIEWS[S.view].name}, from floor ${S.floor}`)}
  if(n>=3){const p=STYLES[S.style].ph[room]||STYLES[S.style].ph[0];photo(`img/${p[0]}.jpg`,'none',n===3&&STYLES[S.style].ph.length>1?'':`${STYLES[S.style].name}`)}}
