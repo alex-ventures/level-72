@@ -13,7 +13,7 @@ export function film(cv){const c=cv.getContext('2d',{alpha:false}),im={};let vw=
  const ready=get('roof');ready.then(()=>get('facade')).then(()=>get('apt')).then(()=>Promise.all(['gar','well','off','base','mall'].map(get)));
  /* a frame with mirrored continuations, so the sky runs to both edges of the screen */
  function wide(i,X,Y,s,al=1){if(!i||al<=.003)return;const w=1536*s,h=1024*s,k=i.width/1536,S0=246;c.globalAlpha=al;c.drawImage(i,X,Y,w,h);
-  for(const dir of[-1,1]){let x=dir<0?X:X+w,n=0;while(dir<0?x>0:x<vw){const flip=n%2===0,sx=dir<0?0:1536-S0,sw=S0*s,nx=dir<0?x-sw:x;c.save();if(flip){c.translate(nx+sw,Y);c.scale(-1,1)}else c.translate(nx,Y);c.drawImage(i,sx*k,0,S0*k,i.height,-.5,0,sw+1,h);c.restore();x=dir<0?x-sw:x+sw;n++}}c.globalAlpha=1}
+  for(const dir of[-1,1]){let x=dir<0?X:X+w,n=0;while(dir<0?x>0:x<vw){const flip=n%2===0,sx=dir<0?3:1536-S0,sw=Math.round(S0*s*d)/d,nx=Math.round((dir<0?x-sw:x)*d)/d;c.save();if(flip){c.translate(nx+sw,Y);c.scale(-1,1)}else c.translate(nx,Y);c.drawImage(i,sx*k,0,(S0-3)*k,i.height,0,0,sw+.4,h);c.restore();x=dir<0?x-sw:x+sw;n++}}c.globalAlpha=1}
  const cut=(i,sx,sy,sw,sh,x,y,w,h)=>{const k=i.width/1536;c.drawImage(i,sx*k,sy*k,sw*k,sh*k,x,y,w,h)};
  function column(st){const{y,s,ax,xr,zi}=st,X=ax*vw,top=(st.cy??vh/2)-y*s,w=(ER-EL)*s,x=X-(MID-EL)*s;
   if(roofCut&&top+RH*s>0)c.drawImage(roofCut,0,0,roofCut.width,roofCut.height*RH/1024,X-MID*s,top,1536*s,RH*s+.7);
@@ -27,7 +27,15 @@ export function film(cv){const c=cv.getContext('2d',{alpha:false}),im={};let vw=
   if(st.band){const m=top+st.band[0]*s,h=st.band[1]*s;c.fillStyle='rgba(255,244,224,.22)';c.fillRect(x,m,w,h);c.fillStyle='rgba(255,240,214,.98)';c.fillRect(x-6,m,w+12,1.5);c.fillRect(x-6,m+h-1.5,w+12,1.5)}}
  /* phone and split screen: sky and city only, mirrored around the tower, so there is no seam */
  function sky(i,mid,s,Y,al){if(!i||al<=.003)return;const k=i.width/1536,S0=232,sw=Math.round(S0*s*d)/d,h=1024*s;mid=Math.round(mid*d)/d;c.globalAlpha=al;for(const dir of[-1,1])for(let x=0,n=0;x<vw;x+=sw,n++){c.save();c.translate(mid,Y);c.scale(dir,1);if(n%2===0){c.translate(x+sw,0);c.scale(-1,1)}else c.translate(x,0);c.drawImage(i,2*k,0,(S0-2)*k,i.height,0,0,sw,h);c.restore()}c.globalAlpha=1}
- return{set ontick(f){tick=f},im,ready,size(){vw=cv.clientWidth;vh=cv.clientHeight;d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(vw*d);cv.height=Math.round(vh*d)},get vw(){return vw},get vh(){return vh},
+ /* whole tower photo for choosing a floor: tower body x 430..600, roof pool y 292 (floor 72), podium top y 1276 (floor 7) in a 1024x1536 photo */
+ const TP=new Image();TP.onload=()=>{im.tp=TP;tick('tp')};TP.src='img/tower-full.jpg';
+ function towerPhoto(st){const i=im.tp;c.setTransform(d,0,0,d,0,0);c.fillStyle='#e9e3d9';c.fillRect(0,0,vw,vh);if(!i)return null;const s=st.h/1536,w=1024*s,X=Math.round((st.cx-w/2)*d)/d,Y=st.top!=null?st.top:st.cy-st.h/2;
+  const ins=4*i.width/1024,sw=i.width-2*ins;c.drawImage(i,X,Y,w,st.h);for(const dir of[-1,1])for(let n=1;n<=4;n++){const xx=Math.round((dir<0?X-n*w:X+n*w)*d)/d;if(xx>vw||xx+w<0)continue;c.save();if(n%2){c.translate(xx+w,Y);c.scale(-1,1)}else c.translate(xx,Y);c.drawImage(i,ins,0,sw,i.height,-1,0,w+2,st.h);c.restore()}c.drawImage(i,X,Y,w,st.h);
+  const g=c.createLinearGradient(0,0,vw,0);g.addColorStop(0,'rgba(23,17,12,.42)');g.addColorStop(Math.max(0,(X-20)/vw),'rgba(23,17,12,.12)');g.addColorStop(Math.min(1,(X+w+20)/vw),'rgba(23,17,12,.12)');g.addColorStop(1,'rgba(23,17,12,.42)');c.fillStyle=g;c.fillRect(0,0,vw,vh);
+  const fy=fl=>Y+(292+(72-fl)*15.14)*s,x0=X+425*s,x1=X+603*s;
+  if(st.band!=null){const y=fy(st.band+.5),hh=15.14*s;c.fillStyle='rgba(255,244,224,.35)';c.fillRect(x0,y,x1-x0,hh);c.fillStyle='rgba(255,240,214,.98)';c.fillRect(x0-8,y-1,x1-x0+16,1.5);c.fillRect(x0-8,y+hh-.5,x1-x0+16,1.5)}
+  return{fy,x1,x0,s}}
+ return{towerPhoto,set ontick(f){tick=f},im,ready,size(){vw=cv.clientWidth;vh=cv.clientHeight;d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(vw*d);cv.height=Math.round(vh*d)},get vw(){return vw},get vh(){return vh},
   paint(st){c.setTransform(d,0,0,d,0,0);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.fillStyle='#e9e3d9';c.fillRect(0,0,vw,vh);const r=st.base||0;
    if(r<.999){c.save();if(r>0)c.translate(0,-r*vh*.16);const bs=Math.max(st.s,vh/1022),X=st.ax*vw-MID*bs,Y=vh/2-512*bs,b=clamp((st.y-560)/700);
     if(st.clean&&im.city){const i=im.city,cs=Math.max(vw/i.width,vh/i.height)*1.06,w=i.width*cs,hh=i.height*cs;c.drawImage(i,(vw-w)/2,(vh-hh)*.62,w,hh);c.fillStyle='rgba(23,17,12,.22)';c.fillRect(0,0,vw,vh)}else if(st.mb||st.clean){const q=vh/1022;if(b<1)sky(im.roof,st.ax*vw,q,0,1);sky(im.facade,st.ax*vw,q,0,ss(b))}else{if(b<1)wide(im.roof,X,Y,bs);wide(im.facade,X,Y,bs,ss(b))}
