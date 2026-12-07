@@ -181,6 +181,12 @@ body.cfg .pl{border-radius:14px}
 #lift div,body #lift div{border-radius:18px}#spin .sp-bar{border-radius:99px}#spin .sp-auto{border-radius:99px}
 .opt img.pthumb{object-fit:cover;object-position:50% 52%;background:#ebe4da}@media(min-width:861px){.plans .opt img.pthumb{width:118px;height:74px}}@media(max-width:860px){.cfg:not(.booking) .plans .opt img.pthumb{width:100%;height:clamp(48px,9svh,92px);object-fit:cover;transform:none}}
 #rooms{border-radius:99px;overflow:hidden;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}#rooms button{border-radius:99px}#photo figcaption{border-radius:99px}
+@media(max-width:860px){
+#plan.photo{background:#17110c!important}#plan.photo img{-webkit-mask-image:radial-gradient(ellipse 62% 58% at 50% 50%,#000 62%,transparent 100%)!important;mask-image:radial-gradient(ellipse 62% 58% at 50% 50%,#000 62%,transparent 100%)!important;background:#ebe4da;border-radius:0}
+.booking #panel{border-radius:0}.booking .ways{border:0;display:grid;gap:10px}.booking .way{border:1px solid var(--line)!important;border-radius:18px;overflow:hidden}.booking .chip{border-radius:12px}.booking label input{border-radius:12px}.booking .bk .btn{border-radius:14px}.booking #nav2 #askM{border-radius:99px}
+}
+@media(min-width:861px){.booking .ways{border:0;gap:12px}.booking .way{border:1px solid var(--line)!important;border-radius:20px;overflow:hidden}.booking .chip{border-radius:12px}.booking label input{border-radius:12px}.booking .bk .btn{border-radius:16px}}
+@media(max-width:860px){#plan.photo{background:#ebe4da!important}#plan.photo img{-webkit-mask-image:none!important;mask-image:none!important}}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important}}
 </style></head><body>
 <div id="caps"><section class="cap roof"><p class="fl">The roof</p><h1>Live above Dubai</h1><p>Private residences in one tower. The day ends here, in the water, with the whole city in front of you.</p><div class="row"><button class="solid" data-go="0">View your dream residence</button><button class="lk" data-spin>Turn the tower</button></div></section>
@@ -202,4 +208,4 @@ body.cfg .pl{border-radius:14px}
 <div id="cfg" role="dialog" aria-label="Build my apartment"><div id="panel"><div id="nav2"><button id="back"><svg viewBox="0 0 20 12" aria-hidden="true"><path d="M19 6H2M6.5 1 1.5 6l5 5"/></svg><span>Back</span></button><button id="askM">Ask AI</button><button id="close">Back to site</button></div><div id="steps"></div><div id="cfgBody"></div><div id="price"><b></b><span></span></div></div></div>
 <div id="assist"><form id="fab"><em>AI</em><label class="vh" for="fabIn">Ask your personal assistant any question</label><input id="fabIn" autocomplete="off" maxlength="300"><span id="ph" aria-hidden="true"></span><button aria-label="Send"><svg viewBox="0 0 20 20"><path d="M10 16V4M5 9l5-5 5 5"/></svg></button></form></div>
 <div id="chat" role="dialog" aria-label="Level 72 assistant"><div class="top"><div><b>Your personal assistant</b><span>AI assistant, demo</span></div><button class="x" aria-label="Close chat">×</button></div><div id="log" aria-live="polite"></div><div id="quick" class="chips"></div><form id="ask"><input aria-label="Your message" placeholder="2 bed, sea view, under €1.1M" maxlength="300" autocomplete="off"><button class="btn">Send</button></form></div>
-<script>setTimeout(function(){document.body.classList.add("in")},4000)</script><script type="module" src="app.js?v=1796616624"></script></body></html>
+<script>setTimeout(function(){document.body.classList.add("in")},4000)</script><script type="module" src="app.js?v=1796617770"></script></body></html>

@@ -1,4 +1,4 @@
-import {film,ZY} from './film.js?v=1796616624';
+import {film,ZY} from './film.js?v=1796617770';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 /* the Worker that runs the AI, the viewing times and the bookings; empty means a local demo */
 const API='https://level72-chat.sandusinchevici.workers.dev';
@@ -63,7 +63,7 @@ function colS(){return mob()?Math.min(.93*fx.vw/1023,mArea().h/700):Math.max(fx.
 const axis=()=>mob()?.5:.66;
 /* floor step: zoomed out so floors 32 to 70 fit on screen; the band glides to the chosen floor */
 const FU=2400/38,YC=floorY(51);
-function fview(){if(mob()){const t=(innerWidth<560?112:104),pt=$('#panel').getBoundingClientRect().top||innerHeight*.55,hgt=Math.max(160,pt-t-14);return{s:Math.min(hgt/2560,.7*fx.vw/1023),cy:t+hgt/2,ax:.5}}return{s:Math.min(fx.vh*.88/2560,.42*fx.vw/1023),cy:fx.vh/2,ax:.66}}
+function fview(){if(mob()){const t=(innerWidth<560?150:140),pt=$('#panel').getBoundingClientRect().top||innerHeight*.55,hgt=Math.max(160,pt-t-14);return{s:Math.min(hgt/2560,.7*fx.vw/1023),cy:t+hgt/2,ax:.5}}return{s:Math.min(fx.vh*.88/2560,.42*fx.vw/1023),cy:fx.vh/2,ax:.66}}
 const floorAt=cy=>{const v=fview(),u=(cy-cut.getBoundingClientRect().top-v.cy)/v.s+YC;return Math.round(70-(u-1580)/FU)};
 let hovF=null;
 function paint(){if(S.step===1&&!swoosh){const v=fview();if(A.bf==null)A.bf=S.floor;const res=fx.paint({mb:mob(),cy:v.cy,y:YC,s:v.s,ax:v.ax,xr:0,zi:-1,veil:0,clean:1,dim:.3,band:[floorY(A.bf)-FU/2,FU]});placeLift(v);return res}
@@ -94,7 +94,7 @@ addEventListener('wheel',e=>{if(S.step>=0||e.target.closest('#chat')||spinOpen)r
 let ty=null;addEventListener('touchstart',e=>{ty=S.step>=0||spinOpen||e.target.closest('#chat')?null:e.touches[0].clientY},{passive:true});addEventListener('touchmove',e=>{if(ty!==null&&e.cancelable)e.preventDefault()},{passive:false});addEventListener('touchend',e=>{if(ty===null)return;const d=ty-e.changedTouches[0].clientY;ty=null;if(Math.abs(d)>42&&performance.now()>busy)move(cur+Math.sign(d))});
 addEventListener('keydown',e=>{if(S.step>=0||spinOpen||/INPUT|TEXTAREA/.test(e.target.tagName))return;const k={ArrowDown:1,PageDown:1,ArrowUp:-1,PageUp:-1}[e.key];if(k){e.preventDefault();if(performance.now()>busy)move(cur+k)}if(e.key==='Home')move(0);if(e.key==='End')move(LAST)});
 function kick(){hovF=null;if(A.bf==null||calm)A.bf=S.floor;to('bf',S.floor,calm?0:420,out)}
-function placeLift(v){const d=$('#lift div'),fl=hovF??S.floor,top=cut.getBoundingClientRect().top+v.cy+(floorY(A.bf)-YC)*v.s,x=mob()?fx.vw*v.ax-512*v.s-12:fx.vw*v.ax+512*v.s+16;d.style.top=top+'px';d.style.left=x+'px';d.classList.toggle('lf',mob());d.style.maxWidth=mob()?Math.max(84,fx.vw*v.ax-512*v.s-22)+'px':'';
+function placeLift(v){const d=$('#lift div'),fl=hovF??S.floor,top=cut.getBoundingClientRect().top+v.cy+(floorY(A.bf)-YC)*v.s,x=mob()?fx.vw*v.ax-512*v.s-12:fx.vw*v.ax+512*v.s+16;const pt=($('#panel').getBoundingClientRect().top||innerHeight)-60;d.style.top=clamp(top,mob()?150:110,mob()?pt:innerHeight-110)+'px';d.style.left=x+'px';d.classList.toggle('lf',mob());d.style.maxWidth=mob()?Math.max(84,fx.vw*v.ax-512*v.s-22)+'px':'';
  const k=fl+'/'+S.layout+'/'+S.view+'/'+S.style;if(d.dataset.k===k)return;d.dataset.k=k;const ok=free(fl);d.querySelector('b').textContent=fl;d.querySelector('span').textContent=ok?`Available · ${eur(ppm({...S,floor:fl}))} per m²`:'Reserved';d.classList.toggle('no',!ok)}
 function fit(){fx.size();loop()}
 fx.ontick=()=>loop();
