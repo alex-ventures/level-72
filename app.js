@@ -1,4 +1,4 @@
-import {film,ZY} from './film.js?v=1796614616';
+import {film,ZY} from './film.js?v=1796616624';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 /* the Worker that runs the AI, the viewing times and the bookings; empty means a local demo */
 const API='https://level72-chat.sandusinchevici.workers.dev';
@@ -31,19 +31,19 @@ function walls(L){const lines={};const put=(k,a,b)=>(lines[k]=lines[k]||[]).push
 const STYLES={marble:{name:'Marble',note:'White stone, soft light.',add:800,ph:[['r-living-marble','Living'],['r-kitchen-marble','Kitchen'],['r-bath-marble','Bathroom']]},gold:{name:'Gold',note:'Dark walls, gold details.',add:1300,ph:[['r-living-gold','Living']]},elite:{name:'Elite',note:'Warm wood, calm tones.',add:950,ph:[['r-living-elite','Living']]},cozy:{name:'Cozy Green',note:'Soft fabrics, plants everywhere.',add:450,ph:[['r-living-cozy','Living']]},later:{name:'Decide later',note:'Choose the interior with an advisor.',add:0,plain:1,ph:[['r-living-marble','Living']]},shell:{name:'Unfinished',note:'Buy it empty and finish it yourself.',add:0,plain:1,ph:[['shell2','Living']]}};
 let room=0;
 /* ---------- state, price, availability ---------- */
-const S={layout:'B',floor:54,view:'sea',style:'marble',step:-1,inside:false};
-try{const q=new URLSearchParams(location.hash.slice(1)),sv=q.get('layout')?Object.fromEntries(q):JSON.parse(localStorage.getItem('l72')||'{}');if(LAYOUTS[sv.layout])S.layout=sv.layout;if(+sv.floor>=32&&+sv.floor<=70)S.floor=+sv.floor|0;if(VIEWS[sv.view])S.view=sv.view;if(STYLES[sv.style])S.style=sv.style}catch(e){}
+const S={layout:'B',floor:54,view:'city',style:'marble',step:-1,inside:false};
+try{const q=new URLSearchParams(location.hash.slice(1)),sv=q.get('layout')?Object.fromEntries(q):JSON.parse(localStorage.getItem('l72')||'{}');if(LAYOUTS[sv.layout])S.layout=sv.layout;if(+sv.floor>=32&&+sv.floor<=70)S.floor=+sv.floor|0;if(VIEWS[sv.view])S.view='city';if(STYLES[sv.style])S.style=sv.style}catch(e){}
 const free=(f,l=S.layout)=>((f*7+'ABC'.indexOf(l)*13)%5)!==0;
 const ppm=(o=S)=>Math.round(((5200+(o.floor-32)*38)*({A:1,B:.98,C:1.05})[o.layout]*VIEWS[o.view].f+STYLES[o.style].add)/10)*10;
 const total=(o=S)=>Math.round(ppm(o)*LAYOUTS[o.layout].area/1000)*1000,eur=n=>'€'+n.toLocaleString('en-US');
-const sumLine=(o=S)=>`${LAYOUTS[o.layout].name}, ${LAYOUTS[o.layout].beds} bed, ${LAYOUTS[o.layout].area} m², floor ${o.floor}, ${VIEWS[o.view].name}, ${STYLES[o.style].name}`;
+const sumLine=(o=S)=>`${LAYOUTS[o.layout].name}, ${LAYOUTS[o.layout].beds} bed, ${LAYOUTS[o.layout].area} m², floor ${o.floor}, ${STYLES[o.style].name}`;
 /* ---------- picture stage ---------- */
 const PA=$('#pA'),PB=$('#pB');let front=PA,shown='';
 function photo(src,tf,cap){const k=src;const fc=$('#photo figcaption');fc.textContent=cap||'';fc.hidden=!cap;if(k===shown){front.style.transform=tf||'none';return}shown=k;const nx=front===PA?PB:PA,im=new Image();im.onload=()=>{if(shown!==k)return;nx.src=src;nx.style.transition='none';nx.style.transform='scale(1.06)';nx.offsetWidth;nx.style.transition='';nx.style.transform=tf||'none';nx.classList.add('on');front.classList.remove('on');front=nx};im.src=src}
 const liftPos=f=>`translateY(${-(70-f)/38*38}%)`;
 function paintPhoto(){const n=S.step;document.body.dataset.step=n;
  $('#plan').classList.toggle('on',n===0);$('#lift').classList.toggle('on',n===1);$('#photo').classList.toggle('on',n>=2);
- if(n===0){const pl=$('#plan');pl.classList.toggle('photo',S.layout==='B');if(S.layout==='B'){const i=el('img');i.src=`img/r-plan-two.jpg`;i.alt='3D view of The Two from above';pl.replaceChildren(i)}else pl.replaceChildren(planSVG(LAYOUTS[S.layout],true))}
+ if(n===0){const pl=$('#plan');const pf={A:'r-plan-one',B:'r-plan-two',C:'r-plan-three'}[S.layout];pl.classList.add('photo');const i=el('img');i.src=`img/${pf}.jpg?v=3`;i.alt=`3D view of ${LAYOUTS[S.layout].name} from above`;pl.replaceChildren(i)}
  if(n===1){kick()}
  if(n===2){const t=(S.floor-32)/38;photo(`img/${VIEWS[S.view].img}.jpg`,`scale(${1.16-.1*t})`,`${VIEWS[S.view].name}, from floor ${S.floor}`)}
  if(n>=3){const p=STYLES[S.style].ph[room]||STYLES[S.style].ph[0];photo(`img/${p[0]}.jpg`,'none',n===3&&STYLES[S.style].ph.length>1?'':`${STYLES[S.style].name}`)}}
@@ -66,7 +66,7 @@ const FU=2400/38,YC=floorY(51);
 function fview(){if(mob()){const t=(innerWidth<560?112:104),pt=$('#panel').getBoundingClientRect().top||innerHeight*.55,hgt=Math.max(160,pt-t-14);return{s:Math.min(hgt/2560,.7*fx.vw/1023),cy:t+hgt/2,ax:.5}}return{s:Math.min(fx.vh*.88/2560,.42*fx.vw/1023),cy:fx.vh/2,ax:.66}}
 const floorAt=cy=>{const v=fview(),u=(cy-cut.getBoundingClientRect().top-v.cy)/v.s+YC;return Math.round(70-(u-1580)/FU)};
 let hovF=null;
-function paint(){if(S.step===1&&!swoosh){const v=fview();if(A.bf==null)A.bf=S.floor;const res=fx.paint({mb:mob(),cy:v.cy,y:YC,s:v.s,ax:v.ax,xr:0,zi:-1,veil:0,clean:1,dim:.3,band:[floorY(A.bf)-FU/2,FU],hover:hovF!=null&&hovF!==S.floor?[floorY(hovF)-FU/2,FU]:null});placeLift(v);return res}
+function paint(){if(S.step===1&&!swoosh){const v=fview();if(A.bf==null)A.bf=S.floor;const res=fx.paint({mb:mob(),cy:v.cy,y:YC,s:v.s,ax:v.ax,xr:0,zi:-1,veil:0,clean:1,dim:.3,band:[floorY(A.bf)-FU/2,FU]});placeLift(v);return res}
  const ms=colS()*A.zoom*(mob()?1-.1*clamp((1500-A.y)/900,0,1):1);fx.paint({mb:mob(),cy:cyPx(),y:mob()?Math.max(A.y,cyPx()/ms):A.y,s:ms,ax:axis(),xr:A.xr,zi:A.zi,base:A.base,mall:A.mall,veil:mob()?0:A.veil,band:hoverF!=null&&cur===1&&A.xr>.98?[ZY[0]+hoverF*175,175]:null})}
 function frame(now){let live=false;for(const a of anims){if(now<a.t0){live=true;continue}if(a.from===null)a.from=A[a.key];const t=Math.min(1,(now-a.t0)/a.ms);A[a.key]=a.from+(a.v-a.from)*a.ease(t);if(t<1)live=true;else a.done=true}anims=anims.filter(a=>!a.done);
  try{paint();if(mob()&&cur===1)placeRows()}catch(e){console.error('paint',e)}if(live||anims.length)requestAnimationFrame(frame);else going=false}
@@ -93,7 +93,7 @@ let acc=0,lastW=0,lastD=0;
 addEventListener('wheel',e=>{if(S.step>=0||e.target.closest('#chat')||spinOpen)return;e.preventDefault();const n=performance.now(),dy=e.deltaY*(e.deltaMode===1?30:1),ad=Math.abs(dy);if(n-lastW>180)acc=0;const fresh=n-lastW>180||ad>lastD*1.6+6;lastW=n;lastD=ad;if(n<busy||(!fresh&&acc===Infinity))return;if(fresh&&acc===Infinity)acc=0;acc+=dy;if(Math.abs(acc)>24){const dir=Math.sign(acc);acc=Infinity;move(cur+dir)}},{passive:false});
 let ty=null;addEventListener('touchstart',e=>{ty=S.step>=0||spinOpen||e.target.closest('#chat')?null:e.touches[0].clientY},{passive:true});addEventListener('touchmove',e=>{if(ty!==null&&e.cancelable)e.preventDefault()},{passive:false});addEventListener('touchend',e=>{if(ty===null)return;const d=ty-e.changedTouches[0].clientY;ty=null;if(Math.abs(d)>42&&performance.now()>busy)move(cur+Math.sign(d))});
 addEventListener('keydown',e=>{if(S.step>=0||spinOpen||/INPUT|TEXTAREA/.test(e.target.tagName))return;const k={ArrowDown:1,PageDown:1,ArrowUp:-1,PageUp:-1}[e.key];if(k){e.preventDefault();if(performance.now()>busy)move(cur+k)}if(e.key==='Home')move(0);if(e.key==='End')move(LAST)});
-function kick(){if(A.bf==null||calm)A.bf=S.floor;to('bf',S.floor,calm?0:420,out)}
+function kick(){hovF=null;if(A.bf==null||calm)A.bf=S.floor;to('bf',S.floor,calm?0:420,out)}
 function placeLift(v){const d=$('#lift div'),fl=hovF??S.floor,top=cut.getBoundingClientRect().top+v.cy+(floorY(A.bf)-YC)*v.s,x=mob()?fx.vw*v.ax-512*v.s-12:fx.vw*v.ax+512*v.s+16;d.style.top=top+'px';d.style.left=x+'px';d.classList.toggle('lf',mob());d.style.maxWidth=mob()?Math.max(84,fx.vw*v.ax-512*v.s-22)+'px':'';
  const k=fl+'/'+S.layout+'/'+S.view+'/'+S.style;if(d.dataset.k===k)return;d.dataset.k=k;const ok=free(fl);d.querySelector('b').textContent=fl;d.querySelector('span').textContent=ok?`Available · ${eur(ppm({...S,floor:fl}))} per m²`:'Reserved';d.classList.toggle('no',!ok)}
 function fit(){fx.size();loop()}
@@ -101,7 +101,7 @@ fx.ontick=()=>loop();
 /* ---------- configurator ---------- */
 const cfg=$('#cfg'),body=$('#cfgBody'),STEPS=['Layout','Floor','View','Style','Book'];
 /* steps keep their numbers (0 layout, 1 floor...), but the floor comes first */
-const ORDER=[1,0,2,3,4];ORDER.forEach(i=>{const b=el('button','',STEPS[i]);b.dataset.i=i;b.onclick=()=>go(i);$('#steps').append(b)});
+const ORDER=[1,0,3,4];ORDER.forEach(i=>{const b=el('button','',STEPS[i]);b.dataset.i=i;b.onclick=()=>go(i);$('#steps').append(b)});
 function planSVG(L,big){const NS='http://www.w3.org/2000/svg',s=document.createElementNS(NS,'svg');s.setAttribute('viewBox',`-.4 -2.3 ${L.W+.8} ${L.D+2.7}`);const a=(t,o)=>{const e=document.createElementNS(NS,t);for(const k in o)e.setAttribute(k,o[k]);s.append(e);return e};
  a('rect',{x:0,y:-2,width:L.W,height:2,class:'bal'});a('rect',{x:0,y:0,width:L.W,height:L.D,class:'fl'});
  furniture(L,false).forEach(f=>{if(f.plant)a('circle',{cx:f.x,cy:f.z,r:.28,class:'pl'});else if(f.m!=='rug'&&f.m!=='glow')a('rect',{x:f.x-f.w/2,y:f.z-f.d/2,width:f.w,height:f.d,rx:.08,class:'fu'})});
@@ -113,7 +113,7 @@ let lastFocus,goT,swooshAt='66% 50%';
 /* every step is a browser history entry, so Back (ours or the browser's) goes one step at a time */
 let popping=false,toRoof=false;const depth=()=>history.state?.d||0;history.replaceState(null,'');
 addEventListener('popstate',e=>{popping=true;go(e.state?.d?e.state.step:-1);popping=false;if(toRoof&&S.step<0){toRoof=false;setTimeout(()=>move(0),Math.max(60,busy-performance.now()+60))}});
-function go(n){const prev=S.step;if(!popping){if(n<0&&depth()){history.go(-depth());return}if(n>=0&&n!==prev)history.pushState({step:n,d:depth()+1},'')}$('#back span').textContent=n===1&&depth()<2?'Residences':'Back';clearTimeout(goT);if(n>=0&&prev<0)lastFocus=document.activeElement;S.step=n;if(n!==3)room=0;clearTimeout(nt);document.body.classList.toggle('cfg',n>=0);cfg.inert=n<0;
+function go(n){if(n===2)n=3;const prev=S.step;if(!popping){if(n<0&&depth()){history.go(-depth());return}if(n>=0&&n!==prev)history.pushState({step:n,d:depth()+1},'')}$('#back span').textContent=n===1&&depth()<2?'Residences':'Back';clearTimeout(goT);if(n>=0&&prev<0)lastFocus=document.activeElement;S.step=n;if(n!==3)room=0;clearTimeout(nt);document.body.classList.toggle('cfg',n>=0);cfg.inert=n<0;
  if(n<0){document.body.classList.remove('booking');mi=0;setTimeout(tell,50);autoOn=true;swoosh=false;cfg.style.opacity='';document.body.classList.remove('flash');cut.style.transition='none';cut.style.transform='';loop();lastFocus&&lastFocus.focus({preventScroll:true});return}
  if(prev<0&&!calm){marks(0);priceBar();body.replaceChildren();cfg.style.opacity=0;$('#plan').classList.remove('on');$('#photo').classList.remove('on');$('#lift').classList.remove('on');swoosh=true;cut.style.transition='transform .95s cubic-bezier(.6,0,.75,.2)';cut.style.transformOrigin=swooshAt;cut.style.transform='scale(3.4)';document.body.classList.add('flash');goT=setTimeout(()=>{if(S.step!==n)return;swoosh=false;cut.style.transition='none';cut.style.transform='';paintPhoto();render();cfg.style.opacity='';loop();setTimeout(()=>document.body.classList.remove('flash'),60)},980);return}
  swoosh=false;cfg.style.opacity='';document.body.classList.remove('flash');paintPhoto();render()}
@@ -124,7 +124,7 @@ function next(label,n,dis){const b=el('button','btn',label);b.disabled=!!dis;b.o
 function ensureFree(){if(free(S.floor))return;for(let d=1;d<39;d++)for(const f of[S.floor+d,S.floor-d])if(f>=32&&f<=70&&free(f)){S.floor=f;return}}
 function render(){const n=S.step;document.body.classList.toggle('booking',n===4);mi=0;tell();marks(n);priceBar();body.replaceChildren();persist();
  const h=(a,b)=>body.append(el('h2','',a),el('p','',b));
- if(n===0){h('Choose your layout','Three layouts, seen from above.');const w=el('div','opts plans');for(const k in LAYOUTS){const L=LAYOUTS[k];w.append(opt(L.name,`${L.beds} bed, ${L.area} m²`,S.layout===k,()=>{S.layout=k;ensureFree();paintPhoto();render();nudge('layout')},planSVG(L)))}body.append(w,next('Choose a view',2))}
+ if(n===0){h('Choose your layout','Three layouts, seen from above.');const w=el('div','opts plans');for(const k in LAYOUTS){const L=LAYOUTS[k];w.append(opt(L.name,`${L.beds} bed, ${L.area} m²`,S.layout===k,()=>{S.layout=k;ensureFree();paintPhoto();render();nudge('layout')},(()=>{const i=el('img');i.src=`img/${{A:'r-plan-one',B:'r-plan-two',C:'r-plan-three'}[k]}.jpg?v=3`;i.alt='';i.className='pthumb';return i})()))}body.append(w,next('Choose a style',3))}
  if(n===1){h('Choose your floor','Apartments sit on floors 32 to 70.');const big=el('div','big',S.floor),st=el('p','stat'),r=el('input');Object.assign(r,{type:'range',min:32,max:70,value:S.floor});r.setAttribute('aria-label','Floor');const nx=next('Choose a layout',0),alt=el('button','link','');
   const up=()=>{S.floor=+r.value;paintPhoto();big.textContent=S.floor;const f=free(S.floor);st.textContent=f?`Available, ${eur(ppm())} per m²`:'Reserved on this floor';st.classList.toggle('no',!f);nx.disabled=!f;let g=S.floor;if(!f){g=null;for(let d=1;d<39&&!g;d++)for(const x of[S.floor+d,S.floor-d])if(x>=32&&x<=70&&free(x)){g=x;break}}alt.hidden=f;alt.textContent=`Go to floor ${g}, available`;alt.onclick=()=>{r.value=g;up()};priceBar();persist()};r.oninput=up;r.onchange=()=>nudge('floor');const a=$$('i',body);body.append(big,r,st,alt,nx);up();
   const q=el('p','small',`${Array.from({length:39},(_,i)=>i+32).filter(f=>free(f)).length} of 39 floors still have ${LAYOUTS[S.layout].name} available (sample data).`);body.append(q,el('p','hint',mob()?'Tap or drag along the tower.':'Point at the tower to choose a floor.'))}
@@ -178,7 +178,7 @@ function parse(t){const r={};let m;if(/\bone[- ]?bed|\b1[- ]?(bed|br)|the one\b/
  if(/marble/.test(t))r.style='marble';else if(/gold/.test(t))r.style='gold';else if(/elite|walnut/.test(t))r.style='elite';else if(/cozy|cosy|green style|plants/.test(t))r.style='cozy';
  if(m=t.match(/(?:floor|level)\s*(\d{2})|(\d{2})(?:th|st|nd|rd)\s*floor/))r.floor=+(m[1]||m[2]);
  if(m=t.match(/(?:€|eur|euro)?\s*(\d+(?:[.,]\d+)*)\s*(k|thousand|m\b|mln|million)/)){const n=parseFloat(m[1].replace(',','.'));r.budget=n*(/^k|th/.test(m[2])?1e3:1e6)}else if(m=t.match(/\d{1,3}(?:[ ,.]\d{3})+|\d{6,8}/))r.budget=+m[0].replace(/\D/g,'');return r}
-function apply(o,step=3){Object.assign(S,{layout:o.layout,view:o.view,style:o.style,floor:o.floor});if(S.step<0)go(step);else if(S.step!==step)go(step);else{paintPhoto();render()}persist()}
+function apply(o,step=3){if(step===2)step=3;Object.assign(S,{layout:o.layout,view:o.view,style:o.style,floor:o.floor});if(S.step<0)go(step);else if(S.step!==step)go(step);else{paintPhoto();render()}persist()}
 function reply(q){const t=q.toLowerCase(),p=parse(t),L=LAYOUTS[S.layout];
  if(/payment|instal|mortgage|deposit/.test(t)){const x=total();return`Sample plan for ${eur(x)}: 20% now (${eur(x*.2)}), 40% over 24 months (${eur(Math.round(x*.4/24))} a month), 40% at handover (${eur(x*.4)}). An agent would confirm the final terms.`}
  if(/compare.*layout|which layout/.test(t))return Object.entries(LAYOUTS).map(([k,l])=>`${l.name}: ${l.beds} bed, ${l.area} m², ${eur(total({...S,layout:k}))}`).join('\n')+`\n\nSame view and style, floor ${S.floor}.`;
@@ -238,9 +238,9 @@ let lastType='mouse';cut.addEventListener('pointerup',e=>lastType=e.pointerType)
 cut.addEventListener('click',e=>{if(cur!==1||S.step>=0||performance.now()<busy)return;const h=rowAt(e);if(h==null)return;if(lastType==='touch'&&(autoOn||hoverF!==h)){autoOn=false;setRow(h);return}enterRow(h)});
 {let down=false,moved=false,y0=0;const setF=f=>{const q=$('input[type=range]',body);if(!q)return;f=clamp(Math.round(f),32,70);if(+q.value!==f){q.value=f;q.oninput()}};
 cut.addEventListener('pointerdown',e=>{if(S.step!==1)return;down=true;moved=false;y0=e.clientY;try{cut.setPointerCapture(e.pointerId)}catch(x){}if(e.pointerType!=='mouse')setF(floorAt(e.clientY))});
-cut.addEventListener('pointermove',e=>{if(S.step!==1)return;const f=clamp(floorAt(e.clientY),32,70);cut.style.cursor='pointer';if(down){if(Math.abs(e.clientY-y0)>4)moved=true;if(moved||e.pointerType!=='mouse')setF(f);hovF=null}else if(e.pointerType==='mouse'&&f!==hovF){hovF=f;loop()}});
+cut.addEventListener('pointermove',e=>{if(S.step!==1)return;const f=clamp(floorAt(e.clientY),32,70);cut.style.cursor='pointer';if(down){if(Math.abs(e.clientY-y0)>4)moved=true;if(moved||e.pointerType!=='mouse')setF(f);hovF=null}else if(e.pointerType==='mouse'&&f!==hovF){hovF=f;to('bf',f,260,out)}});
 const end=e=>{if(!down)return;down=false;if(S.step===1&&e.type==='pointerup'&&!moved)setF(floorAt(e.clientY))};cut.addEventListener('pointerup',end);cut.addEventListener('pointercancel',end);
-cut.addEventListener('pointerleave',()=>{if(hovF!=null){hovF=null;loop()}});
+cut.addEventListener('pointerleave',()=>{if(hovF!=null&&S.step===1){hovF=null;to('bf',S.floor,420,out)}});
 let wa=0;cut.addEventListener('wheel',e=>{if(S.step!==1)return;wa+=e.deltaY;if(Math.abs(wa)>26){setF(S.floor-Math.sign(wa));wa=0}},{passive:true})}
 tag.onclick=()=>{if(hoverF!=null)enterRow(hoverF)};
 /* phone: the text sits in the middle of the space between the open floors and the chat */

@@ -167,6 +167,20 @@ body[data-step="1"].cfg #cut{cursor:pointer}
 #spin .sp-auto{background:#fbf3e6;color:#1d1611;padding:9px 18px;font-size:15px}#spin .sp-auto[aria-pressed=true]{background:#e6c48f}#spin .sp-track{width:min(200px,40vw);height:2px;background:rgba(251,243,230,.3);position:relative}#spin .sp-track i{position:absolute;top:-4px;width:10px;height:10px;border-radius:50%;background:#fbf3e6;transform:translateX(-50%)}
 .cap .row{display:flex;flex-wrap:wrap;align-items:center}.cap.roof .lk[data-spin]{margin-left:4px}
 @media(max-width:860px){.cap .lk[data-spin]{color:#fbf3e6;font-size:15px}#spin .sp-top b{font-size:24px}}
+@media(min-width:861px){
+body.cfg:not(.booking) #panel{left:28px;top:28px;bottom:28px;width:420px;border-radius:30px;background:rgba(250,246,240,.66);-webkit-backdrop-filter:blur(30px) saturate(1.5);backdrop-filter:blur(30px) saturate(1.5);border:1px solid rgba(255,255,255,.65);box-shadow:0 40px 90px -40px rgba(20,14,8,.55),inset 0 1px 0 rgba(255,255,255,.7)}
+.booking #panel{border-radius:30px;overflow:hidden}
+body.cfg:not(.booking) #price{border-top:1px solid rgba(31,26,21,.1);background:rgba(255,255,255,.28)}
+body.cfg .opt{border-radius:18px;background:rgba(255,255,255,.55);border:1px solid rgba(31,26,21,.08);transition:background .3s,box-shadow .3s,border-color .3s}body.cfg .opt:hover{background:rgba(255,255,255,.8);border-color:rgba(31,26,21,.18)}body.cfg .opt[aria-pressed=true]{background:#fff;border-color:transparent;box-shadow:0 0 0 2px var(--ink),0 12px 30px -16px rgba(20,14,8,.5)}
+body.cfg .opt img,body.cfg .opt svg{border-radius:12px}body.cfg .btn{border-radius:16px}body.cfg .way{border-radius:0}
+body.cfg #steps button{border-radius:0}#nav2 #askM,#nav2 [id=askM]{border-radius:99px}
+body.cfg .pl{border-radius:14px}
+#plan.photo{left:0!important;padding:30px 30px 30px 470px!important;background:#ebe4da!important}#plan.photo img{object-fit:contain!important;-webkit-mask-image:none;mask-image:none}
+}
+@media(max-width:860px){#plan.photo{background:#ebe4da!important}#plan.photo img{-webkit-mask-image:none!important;mask-image:none!important}.cfg:not(.booking) .opt{border-radius:14px}.cfg:not(.booking) .opt img,.cfg:not(.booking) .plans .opt svg{border-radius:10px 10px 0 0}body:not(.booking) #cfgBody .btn{border-radius:14px}body:not(.booking) #nav2 #askM{border-radius:99px}#rowsM b,#rowsM span{border-radius:10px}#lift div{border-radius:16px}}
+#lift div,body #lift div{border-radius:18px}#spin .sp-bar{border-radius:99px}#spin .sp-auto{border-radius:99px}
+.opt img.pthumb{object-fit:cover;object-position:50% 52%;background:#ebe4da}@media(min-width:861px){.plans .opt img.pthumb{width:118px;height:74px}}@media(max-width:860px){.cfg:not(.booking) .plans .opt img.pthumb{width:100%;height:clamp(48px,9svh,92px);object-fit:cover;transform:none}}
+#rooms{border-radius:99px;overflow:hidden;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}#rooms button{border-radius:99px}#photo figcaption{border-radius:99px}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important}}
 </style></head><body>
 <div id="caps"><section class="cap roof"><p class="fl">The roof</p><h1>Live above Dubai</h1><p>Private residences in one tower. The day ends here, in the water, with the whole city in front of you.</p><div class="row"><button class="solid" data-go="0">View your dream residence</button><button class="lk" data-spin>Turn the tower</button></div></section>
@@ -188,4 +202,4 @@ body[data-step="1"].cfg #cut{cursor:pointer}
 <div id="cfg" role="dialog" aria-label="Build my apartment"><div id="panel"><div id="nav2"><button id="back"><svg viewBox="0 0 20 12" aria-hidden="true"><path d="M19 6H2M6.5 1 1.5 6l5 5"/></svg><span>Back</span></button><button id="askM">Ask AI</button><button id="close">Back to site</button></div><div id="steps"></div><div id="cfgBody"></div><div id="price"><b></b><span></span></div></div></div>
 <div id="assist"><form id="fab"><em>AI</em><label class="vh" for="fabIn">Ask your personal assistant any question</label><input id="fabIn" autocomplete="off" maxlength="300"><span id="ph" aria-hidden="true"></span><button aria-label="Send"><svg viewBox="0 0 20 20"><path d="M10 16V4M5 9l5-5 5 5"/></svg></button></form></div>
 <div id="chat" role="dialog" aria-label="Level 72 assistant"><div class="top"><div><b>Your personal assistant</b><span>AI assistant, demo</span></div><button class="x" aria-label="Close chat">×</button></div><div id="log" aria-live="polite"></div><div id="quick" class="chips"></div><form id="ask"><input aria-label="Your message" placeholder="2 bed, sea view, under €1.1M" maxlength="300" autocomplete="off"><button class="btn">Send</button></form></div>
-<script>setTimeout(function(){document.body.classList.add("in")},4000)</script><script type="module" src="app.js?v=1796614616"></script></body></html>
+<script>setTimeout(function(){document.body.classList.add("in")},4000)</script><script type="module" src="app.js?v=1796616624"></script></body></html>
