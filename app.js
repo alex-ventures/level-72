@@ -1,4 +1,4 @@
-import {film,ZY} from './film.js?v=1796432021';
+import {film,ZY} from './film.js?v=1796609533';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 /* the Worker that runs the AI, the viewing times and the bookings; empty means a local demo */
 const API='https://level72-chat.sandusinchevici.workers.dev';
@@ -44,7 +44,7 @@ const liftPos=f=>`translateY(${-(70-f)/38*38}%)`;
 function paintPhoto(){const n=S.step;document.body.dataset.step=n;
  $('#plan').classList.toggle('on',n===0);$('#lift').classList.toggle('on',n===1);$('#photo').classList.toggle('on',n>=2);
  if(n===0)$('#plan').replaceChildren(planSVG(LAYOUTS[S.layout],true));
- if(n===1){$('#lift b').textContent=S.floor;kick()}
+ if(n===1){kick()}
  if(n===2){const t=(S.floor-32)/38;photo(`img/${VIEWS[S.view].img}.jpg`,`scale(${1.16-.1*t})`,`${VIEWS[S.view].name}, from floor ${S.floor}`)}
  if(n>=3){const p=STYLES[S.style].ph[room]||STYLES[S.style].ph[0];photo(`img/${p[0]}.jpg`,'none',n===3&&STYLES[S.style].ph.length>1?'':`${STYLES[S.style].name}`)}}
 /* ---------- scene: one gesture, one calm move ---------- */
@@ -61,7 +61,12 @@ function mArea(){const H=innerHeight,top=H<640?58:78,bot=H<640?206:H<760?262:290
 function cyPx(){if(!mob())return fx.vh/2;const m=mArea();return m.top+m.h/2}
 function colS(){return mob()?Math.min(.93*fx.vw/1023,mArea().h/700):Math.max(fx.vh/1024,fx.vw*.5/1023)}
 const axis=()=>mob()?.5:.66;
-function paint(){if(S.step===1&&!swoosh)return fx.paint({mb:mob(),cy:mob()?innerHeight*.42:undefined,y:floorY(S.floor),s:(mob()?.62:.36)*fx.vw/1023,ax:mob()?.5:.65,xr:0,zi:-1,veil:0,clean:1,band:[floorY(S.floor)-84,168]});
+/* floor step: zoomed out so floors 32 to 70 fit on screen; the band glides to the chosen floor */
+const FU=2400/38,YC=floorY(51);
+function fview(){if(mob()){const t=(innerWidth<560?112:104),pt=$('#panel').getBoundingClientRect().top||innerHeight*.55,hgt=Math.max(160,pt-t-14);return{s:Math.min(hgt/2560,.7*fx.vw/1023),cy:t+hgt/2,ax:.5}}return{s:Math.min(fx.vh*.88/2560,.42*fx.vw/1023),cy:fx.vh/2,ax:.66}}
+const floorAt=cy=>{const v=fview(),u=(cy-cut.getBoundingClientRect().top-v.cy)/v.s+YC;return Math.round(70-(u-1580)/FU)};
+let hovF=null;
+function paint(){if(S.step===1&&!swoosh){const v=fview();if(A.bf==null)A.bf=S.floor;const res=fx.paint({mb:mob(),cy:v.cy,y:YC,s:v.s,ax:v.ax,xr:0,zi:-1,veil:0,clean:1,dim:.3,band:[floorY(A.bf)-FU/2,FU],hover:hovF!=null&&hovF!==S.floor?[floorY(hovF)-FU/2,FU]:null});placeLift(v);return res}
  const ms=colS()*A.zoom*(mob()?1-.1*clamp((1500-A.y)/900,0,1):1);fx.paint({mb:mob(),cy:cyPx(),y:mob()?Math.max(A.y,cyPx()/ms):A.y,s:ms,ax:axis(),xr:A.xr,zi:A.zi,base:A.base,mall:A.mall,veil:mob()?0:A.veil,band:hoverF!=null&&cur===1&&A.xr>.98?[ZY[0]+hoverF*175,175]:null})}
 function frame(now){let live=false;for(const a of anims){if(now<a.t0){live=true;continue}if(a.from===null)a.from=A[a.key];const t=Math.min(1,(now-a.t0)/a.ms);A[a.key]=a.from+(a.v-a.from)*a.ease(t);if(t<1)live=true;else a.done=true}anims=anims.filter(a=>!a.done);
  try{paint();if(mob()&&cur===1)placeRows()}catch(e){console.error('paint',e)}if(live||anims.length)requestAnimationFrame(frame);else going=false}
@@ -88,7 +93,9 @@ let acc=0,lastW=0,lastD=0;
 addEventListener('wheel',e=>{if(S.step>=0||e.target.closest('#chat'))return;e.preventDefault();const n=performance.now(),dy=e.deltaY*(e.deltaMode===1?30:1),ad=Math.abs(dy);if(n-lastW>180)acc=0;const fresh=n-lastW>180||ad>lastD*1.6+6;lastW=n;lastD=ad;if(n<busy||(!fresh&&acc===Infinity))return;if(fresh&&acc===Infinity)acc=0;acc+=dy;if(Math.abs(acc)>24){const dir=Math.sign(acc);acc=Infinity;move(cur+dir)}},{passive:false});
 let ty=null;addEventListener('touchstart',e=>{ty=S.step>=0||e.target.closest('#chat')?null:e.touches[0].clientY},{passive:true});addEventListener('touchmove',e=>{if(ty!==null&&e.cancelable)e.preventDefault()},{passive:false});addEventListener('touchend',e=>{if(ty===null)return;const d=ty-e.changedTouches[0].clientY;ty=null;if(Math.abs(d)>42&&performance.now()>busy)move(cur+Math.sign(d))});
 addEventListener('keydown',e=>{if(S.step>=0||/INPUT|TEXTAREA/.test(e.target.tagName))return;const k={ArrowDown:1,PageDown:1,ArrowUp:-1,PageUp:-1}[e.key];if(k){e.preventDefault();if(performance.now()>busy)move(cur+k)}if(e.key==='Home')move(0);if(e.key==='End')move(LAST)});
-function kick(){loop()}
+function kick(){if(A.bf==null||calm)A.bf=S.floor;to('bf',S.floor,calm?0:420,out)}
+function placeLift(v){const d=$('#lift div'),fl=hovF??S.floor,top=cut.getBoundingClientRect().top+v.cy+(floorY(A.bf)-YC)*v.s,x=mob()?fx.vw*v.ax-512*v.s-12:fx.vw*v.ax+512*v.s+16;d.style.top=top+'px';d.style.left=x+'px';d.classList.toggle('lf',mob());d.style.maxWidth=mob()?Math.max(84,fx.vw*v.ax-512*v.s-22)+'px':'';
+ const k=fl+'/'+S.layout+'/'+S.view+'/'+S.style;if(d.dataset.k===k)return;d.dataset.k=k;const ok=free(fl);d.querySelector('b').textContent=fl;d.querySelector('span').textContent=ok?`Available · ${eur(ppm({...S,floor:fl}))} per m²`:'Reserved';d.classList.toggle('no',!ok)}
 function fit(){fx.size();loop()}
 fx.ontick=()=>loop();
 /* ---------- configurator ---------- */
@@ -120,7 +127,7 @@ function render(){const n=S.step;document.body.classList.toggle('booking',n===4)
  if(n===0){h('Choose your layout','Three layouts, seen from above.');const w=el('div','opts plans');for(const k in LAYOUTS){const L=LAYOUTS[k];w.append(opt(L.name,`${L.beds} bed, ${L.area} m²`,S.layout===k,()=>{S.layout=k;ensureFree();paintPhoto();render();nudge('layout')},planSVG(L)))}body.append(w,next('Choose a view',2))}
  if(n===1){h('Choose your floor','Apartments sit on floors 32 to 70.');const big=el('div','big',S.floor),st=el('p','stat'),r=el('input');Object.assign(r,{type:'range',min:32,max:70,value:S.floor});r.setAttribute('aria-label','Floor');const nx=next('Choose a layout',0),alt=el('button','link','');
   const up=()=>{S.floor=+r.value;paintPhoto();big.textContent=S.floor;const f=free(S.floor);st.textContent=f?`Available, ${eur(ppm())} per m²`:'Reserved on this floor';st.classList.toggle('no',!f);nx.disabled=!f;let g=S.floor;if(!f){g=null;for(let d=1;d<39&&!g;d++)for(const x of[S.floor+d,S.floor-d])if(x>=32&&x<=70&&free(x)){g=x;break}}alt.hidden=f;alt.textContent=`Go to floor ${g}, available`;alt.onclick=()=>{r.value=g;up()};priceBar();persist()};r.oninput=up;r.onchange=()=>nudge('floor');const a=$$('i',body);body.append(big,r,st,alt,nx);up();
-  const q=el('p','small',`${Array.from({length:39},(_,i)=>i+32).filter(f=>free(f)).length} of 39 floors still have ${LAYOUTS[S.layout].name} available (sample data).`);body.append(q,el('p','hint','Drag the tower or the line.'))}
+  const q=el('p','small',`${Array.from({length:39},(_,i)=>i+32).filter(f=>free(f)).length} of 39 floors still have ${LAYOUTS[S.layout].name} available (sample data).`);body.append(q,el('p','hint',mob()?'Tap or drag along the tower.':'Point at the tower to choose a floor.'))}
  if(n===2){h('Choose your view','Which side of Dubai do you want to wake up to?');const w=el('div','opts');for(const k in VIEWS){const i=el('img');i.src=`img/${VIEWS[k].img}.jpg`;i.alt='';w.append(opt(VIEWS[k].name,VIEWS[k].note,S.view===k,()=>{S.view=k;paintPhoto();render();nudge('view')},i))}body.append(w,next('See my apartment',3))}
  const rm=$('#rooms');rm.replaceChildren();rm.classList.toggle('on',n===3&&STYLES[S.style].ph.length>1);
  if(n===3){h('Make it yours',`${LAYOUTS[S.layout].name}, floor ${S.floor}. Pick a style, then look through the rooms on the photo.`);STYLES[S.style].ph.forEach((p,i)=>{const b=el('button','',p[1]);b.setAttribute('aria-pressed',i===room);b.onclick=()=>{room=i;paintPhoto();render()};rm.append(b)});const w=el('div','opts styles');for(const k in STYLES){if(k==='later')w.append(el('p','or','Not ready to choose?'));const i=el('img');i.src=`img/${STYLES[k].ph[0][0]}-m.jpg`;i.alt='';const b=opt(STYLES[k].name,STYLES[k].note,S.style===k,()=>{S.style=k;room=0;const st=$('.styles'),sl=st.scrollLeft,bt=body.scrollTop;paintPhoto();render();body.scrollTop=bt;const s2=$('.styles');if(s2)s2.scrollLeft=sl},i);if(STYLES[k].plain)b.classList.add('pl');w.append(b)}
@@ -216,10 +223,11 @@ const rowAt=e=>{const r=cut.getBoundingClientRect(),s=colS(),x=(e.clientX-r.left
 cut.addEventListener('pointermove',e=>{if(cur!==1||S.step>=0||e.pointerType==='touch')return;const h=rowAt(e);cut.style.cursor=h!=null?'pointer':'';if(h!=null){autoOn=false;if(h!==hoverF)setRow(h)}});cut.addEventListener('pointerleave',()=>{if(cur===1&&!autoOn){autoOn=true}});
 let lastType='mouse';cut.addEventListener('pointerup',e=>lastType=e.pointerType);
 cut.addEventListener('click',e=>{if(cur!==1||S.step>=0||performance.now()<busy)return;const h=rowAt(e);if(h==null)return;if(lastType==='touch'&&(autoOn||hoverF!==h)){autoOn=false;setRow(h);return}enterRow(h)});
-{let dy0=null,f0=0,moved=false;const px=()=>2400/38*(mob()?.62:.36)*fx.vw/1023,setF=f=>{const q=$('input[type=range]',body);if(!q)return;f=clamp(Math.round(f),32,70);if(+q.value!==f){q.value=f;q.oninput()}};
-cut.addEventListener('pointerdown',e=>{if(S.step!==1)return;dy0=e.clientY;f0=S.floor;moved=false;cut.setPointerCapture(e.pointerId);cut.style.cursor='grabbing'});
-cut.addEventListener('pointermove',e=>{if(S.step!==1)return;if(dy0===null){cut.style.cursor='grab';return}const d=e.clientY-dy0;if(Math.abs(d)>5)moved=true;setF(f0+d/px())});
-const end=e=>{if(dy0===null)return;dy0=null;cut.style.cursor='grab';if(!moved&&S.step===1&&e.type==='pointerup'){const c=mob()?innerHeight*.42:fx.vh/2;setF(S.floor-(e.clientY-cut.getBoundingClientRect().top-c)/px())}};cut.addEventListener('pointerup',end);cut.addEventListener('pointercancel',end);
+{let down=false,moved=false,y0=0;const setF=f=>{const q=$('input[type=range]',body);if(!q)return;f=clamp(Math.round(f),32,70);if(+q.value!==f){q.value=f;q.oninput()}};
+cut.addEventListener('pointerdown',e=>{if(S.step!==1)return;down=true;moved=false;y0=e.clientY;try{cut.setPointerCapture(e.pointerId)}catch(x){}if(e.pointerType!=='mouse')setF(floorAt(e.clientY))});
+cut.addEventListener('pointermove',e=>{if(S.step!==1)return;const f=clamp(floorAt(e.clientY),32,70);cut.style.cursor='pointer';if(down){if(Math.abs(e.clientY-y0)>4)moved=true;if(moved||e.pointerType!=='mouse')setF(f);hovF=null}else if(e.pointerType==='mouse'&&f!==hovF){hovF=f;loop()}});
+const end=e=>{if(!down)return;down=false;if(S.step===1&&e.type==='pointerup'&&!moved)setF(floorAt(e.clientY))};cut.addEventListener('pointerup',end);cut.addEventListener('pointercancel',end);
+cut.addEventListener('pointerleave',()=>{if(hovF!=null){hovF=null;loop()}});
 let wa=0;cut.addEventListener('wheel',e=>{if(S.step!==1)return;wa+=e.deltaY;if(Math.abs(wa)>26){setF(S.floor-Math.sign(wa));wa=0}},{passive:true})}
 tag.onclick=()=>{if(hoverF!=null)enterRow(hoverF)};
 /* phone: the text sits in the middle of the space between the open floors and the chat */
